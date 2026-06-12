@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina - Local Media Gallery</title>
+  <meta name="description" content="A premium, lightning-fast local photo and video gallery explorer.">
+  <!-- Google Fonts: Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Boxicons CDN for premium outline and solid icons -->
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar / Control Panel -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="bx bxs-face-mask logo-icon"></i>
+          <span>Lumina</span>
+        </div>
+        <button class="sidebar-close-btn" id="btn-sidebar-close" aria-label="Close Sidebar">
+          <i class="bx bx-x"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-content">
+        <!-- Directory scanner -->
+        <section class="sidebar-section">
+          <h3><i class="bx bx-folder-open"></i> Local Directory</h3>
+          <div class="scanner-box">
+            <input type="text" id="input-dir-path" placeholder="Paste absolute path (e.g. /Users/name/Pictures)" autocomplete="off">
+            <button id="btn-scan" class="primary-btn" title="Scan Directory">
+              <i class="bx bx-refresh"></i> Scan
+            </button>
+          </div>
+          <div class="recent-dirs-box" id="recent-dirs-container">
+            <label for="select-recent-dirs">Recent Directories</label>
+            <select id="select-recent-dirs">
+              <option value="" disabled selected>Select a recent path...</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Filters Section -->
+        <section class="sidebar-section">
+          <h3><i class="bx bx-filter-alt"></i> Filter Media</h3>
+          <div class="filter-chips">
+            <button class="filter-chip active" id="chip-filter-all" data-filter="all">
+              <i class="bx bx-grid-alt"></i> All
+            </button>
+            <button class="filter-chip" id="chip-filter-images" data-filter="image">
+              <i class="bx bx-image"></i> Photos
+            </button>
+            <button class="filter-chip" id="chip-filter-videos" data-filter="video">
+              <i class="bx bx-video"></i> Videos
+            </button>
+          </div>
+        </section>
+
+        <!-- Sorting Section -->
+        <section class="sidebar-section">
+          <h3><i class="bx bx-sort-alt-2"></i> Sort Order</h3>
+          <div class="custom-select-wrapper">
+            <select id="select-sort" class="styled-select">
+              <option value="mtime-desc">Date Modified (Newest First)</option>
+              <option value="mtime-asc">Date Modified (Oldest First)</option>
+              <option value="name-asc">Name (A - Z)</option>
+              <option value="name-desc">Name (Z - A)</option>
+              <option value="size-desc">File Size (Largest First)</option>
+              <option value="size-asc">File Size (Smallest First)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Directory Navigation Tree -->
+        <section class="sidebar-section flex-grow">
+          <h3><i class="bx bx-sitemap"></i> Folders</h3>
+          <div class="folder-tree-container" id="folders-tree-root">
+            <div class="empty-tree-message">No folders scanned yet.</div>
+          </div>
+        </section>
+
+        <!-- Library stats -->
+        <section class="sidebar-section stats-section">
+          <h3><i class="bx bx-analyse"></i> Gallery Stats</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-value" id="stat-total-count">0</span>
+              <span class="stat-label">Total items</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="stat-images-count">0</span>
+              <span class="stat-label">Photos</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="stat-videos-count">0</span>
+              <span class="stat-label">Videos</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="stat-total-size">0 B</span>
+              <span class="stat-label">Size</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="app-main-content">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button class="sidebar-toggle-btn" id="btn-sidebar-toggle" aria-label="Toggle Sidebar">
+            <i class="bx bx-menu"></i>
+          </button>
+          <div class="breadcrumbs" id="gallery-breadcrumbs">
+            <span class="breadcrumb-item root-crumb" id="crumb-root">Gallery</span>
+          </div>
+        </div>
+
+        <div class="top-bar-right">
+          <!-- Search box -->
+          <div class="search-box">
+            <i class="bx bx-search search-icon"></i>
+            <input type="text" id="input-search" placeholder="Search by filename...">
+            <button id="btn-clear-search" class="clear-search-btn" style="display: none;">
+              <i class="bx bx-x"></i>
+            </button>
+          </div>
+
+          <!-- Column Slider Control -->
+          <div class="slider-control" title="Adjust Grid Sizing">
+            <i class="bx bx-grid-small slider-icon-left"></i>
+            <input type="range" id="input-grid-zoom" min="2" max="8" value="4" step="1" aria-label="Grid size zoom">
+            <i class="bx bx-grid slider-icon-right"></i>
+          </div>
+
+          <!-- Theme switcher -->
+          <button class="theme-toggle-btn" id="btn-theme-toggle" aria-label="Toggle Color Theme">
+            <i class="bx bx-sun theme-icon-sun"></i>
+            <i class="bx bx-moon theme-icon-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Grid view wrapper -->
+      <div class="gallery-container">
+        <!-- Grid rendering output -->
+        <div class="gallery-grid grid-cols-4" id="media-gallery-grid">
+          <!-- Populated dynamically via app.js -->
+        </div>
+
+        <!-- Skeleton loaders -->
+        <div class="gallery-grid-skeleton" id="media-gallery-skeleton" style="display: none;">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <!-- Empty state illustration -->
+        <div class="empty-state" id="gallery-empty-state">
+          <div class="empty-icon-wrapper">
+            <i class="bx bx-images empty-icon"></i>
+          </div>
+          <h2 id="empty-state-title">No Local Directory Loaded</h2>
+          <p id="empty-state-desc">Enter an absolute system path in the sidebar input and click Scan to begin exploring your media collection.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Immersive Lightbox Viewer -->
+    <div class="lightbox" id="media-lightbox" style="display: none;">
+      <div class="lightbox-backdrop"></div>
+      
+      <!-- Top navbar of Lightbox -->
+      <header class="lightbox-header">
+        <div class="lightbox-title-box">
+          <span class="lightbox-filename" id="lightbox-file-name">filename.jpg</span>
+          <span class="lightbox-index" id="lightbox-index-display">0 / 0</span>
+        </div>
+        <div class="lightbox-header-actions">
+          <button id="btn-lightbox-rotate" title="Rotate 90deg"><i class="bx bx-rotate-right"></i></button>
+          <button id="btn-lightbox-zoom-in" title="Zoom In"><i class="bx bx-zoom-in"></i></button>
+          <button id="btn-lightbox-zoom-out" title="Zoom Out"><i class="bx bx-zoom-out"></i></button>
+          <button id="btn-lightbox-slideshow" title="Play Slideshow"><i class="bx bx-play"></i></button>
+          <button id="btn-lightbox-download" title="Open in New Tab" target="_blank"><i class="bx bx-link-external"></i></button>
+          <button id="btn-lightbox-info" title="Toggle File Info"><i class="bx bx-info-circle"></i></button>
+          <button id="btn-lightbox-close" class="close-btn" title="Close"><i class="bx bx-x"></i></button>
+        </div>
+      </header>
+
+      <!-- Viewport containing image or video -->
+      <div class="lightbox-viewport" id="lightbox-media-viewport">
+        <button class="nav-arrow prev-arrow" id="btn-lightbox-prev" aria-label="Previous Media">
+          <i class="bx bx-chevron-left"></i>
+        </button>
+        
+        <div class="lightbox-media-wrapper" id="lightbox-media-wrapper">
+          <!-- Populated dynamically via app.js -->
+        </div>
+
+        <button class="nav-arrow next-arrow" id="btn-lightbox-next" aria-label="Next Media">
+          <i class="bx bx-chevron-right"></i>
+        </button>
+      </div>
+
+      <!-- Slide-out Metadata Info panel -->
+      <aside class="lightbox-info-drawer" id="lightbox-metadata-drawer">
+        <div class="drawer-header">
+          <h3>File Details</h3>
+          <button id="btn-close-drawer" class="drawer-close-btn"><i class="bx bx-x"></i></button>
+        </div>
+        <div class="drawer-content">
+          <div class="metadata-item">
+            <span class="metadata-label">File Name</span>
+            <span class="metadata-value" id="meta-name">-</span>
+          </div>
+          <div class="metadata-item">
+            <span class="metadata-label">Relative Path</span>
+            <span class="metadata-value" id="meta-path">-</span>
+          </div>
+          <div class="metadata-item">
+            <span class="metadata-label">Format / Extension</span>
+            <span class="metadata-value" id="meta-ext">-</span>
+          </div>
+          <div class="metadata-item">
+            <span class="metadata-label">File Size</span>
+            <span class="metadata-value" id="meta-size">-</span>
+          </div>
+          <div class="metadata-item">
+            <span class="metadata-label">Date Modified</span>
+            <span class="metadata-value" id="meta-date">-</span>
+          </div>
+          <div class="metadata-item">
+            <span class="metadata-label">Dimensions / Resolution</span>
+            <span class="metadata-value" id="meta-resolution">-</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
